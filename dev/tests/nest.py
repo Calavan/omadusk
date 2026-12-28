@@ -15,7 +15,7 @@ PASSWORD = "open sesame"
 class Nest:
     def __init__(self, plugin=ROOT.parent, size="1920x1080", background=None, theme=None,
                  settings=None, main=None, patch=None, env=None, files=None, song=None):
-        self.dir = Path(tempfile.mkdtemp(prefix="bblock-"))
+        self.dir = Path(tempfile.mkdtemp(prefix="dusk-"))
         d = self.dir
         self.home, self.run, self.conf = d / "home", d / "run", d / "shell"
         for p in (self.home / ".config/omarchy", self.home / ".local/state/omarchy/current", self.conf, d / "bin", d / "pam"):

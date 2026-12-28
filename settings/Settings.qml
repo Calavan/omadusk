@@ -1,3 +1,4 @@
+//@ pragma AppId omadusk
 import QtQuick
 import QtQuick.Controls as QQC
 import QtQuick.Dialogs
@@ -932,7 +933,8 @@ ShellRoot {
       backgroundVersion: root.stamp
       videoPosterPath: lockPoster.still
       inputEnabled: root.trying
-      onPasswordTextEdited: function(typed) { passwordText = typed; idle.restart() }
+      // Any text will do here, so it is not kept: only as many dots.
+      onPasswordTextEdited: function(typed) { passwordText = "\u25CF".repeat(typed.length); idle.restart() }
       onClearFailureRequested: failureMessage = ""
       // The first try is wrong and the second opens, to show both.
       onSubmitPassword: {

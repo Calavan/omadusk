@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from nest import Nest, PASSWORD, ROOT, SHELL
 
-SHOTS = Path(tempfile.mkdtemp(prefix="bblock-journey-"))
+SHOTS = Path(tempfile.mkdtemp(prefix="dusk-journey-"))
 TEST = """  function find(item: var, name: string): var {
     if (!item) return null
     if (item.objectName === name && item.visible) return item
@@ -446,6 +446,8 @@ def fonts_are_chosen_by_eye():
 def opens_quickly():
     """Every theme's colors are read without redrawing the window, and read right."""
     with Desk(size="1720x720") as d:
+        # The dock and the title bar find the icon by this name, which is the menu entry's.
+        assert '"app_id": "omadusk"' in d.cmd("swaymsg", "-t", "get_tree").stdout
         accent = d.state()["accent"]
         # A few at a time: the window's own way takes long, which is why it is not used.
         for first in range(0, 12, 2):

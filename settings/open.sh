@@ -11,7 +11,7 @@ mkdir -p -m 700 "$work"
 # One window at a time.
 exec 9>"$work/.lock"
 if ! flock -n 9; then
-  omarchy-launch-or-focus "OmaDusk" -- true
+  omarchy-launch-or-focus "^omadusk$" -- true
   exit 0
 fi
 

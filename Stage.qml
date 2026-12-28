@@ -11,7 +11,7 @@ import "Backdrop.js" as Backdrop
 
 // Draws the look: one design from Designs.js with what was changed about it. No
 // clicks, no keys, only the number of characters typed, and a place for the
-// password field, which LockView draws above all of this. If this file fails,
+// password field, which LockView.qml draws above all of this. If this file fails,
 // the stock lock is what is left.
 Item {
   id: root

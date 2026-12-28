@@ -4,7 +4,7 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 
-// The screensaver: the lock's own view of a look, without its password field.
+// The screensaver: what the lock draws. It has no password field at all.
 Item {
   id: root
 
@@ -64,11 +64,10 @@ Item {
     Behavior on curtain { NumberAnimation { duration: 1400; easing.type: Easing.InOutSine } }
     readonly property real light: curtain * root.brightness * root.effectFade
 
-    LockView {
+    Scenery {
       id: view
       anchors.fill: parent
       displayAwake: root.visible && !root.over
-      inputEnabled: false
       enabled: false
       look: root.look
       preview: root.look.app

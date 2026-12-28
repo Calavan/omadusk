@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from nest import Nest, PASSWORD, ROOT, SHELL
 
 PLUGIN = ROOT.parent
-SHOTS = Path(tempfile.mkdtemp(prefix="bblock-shots-"))
+SHOTS = Path(tempfile.mkdtemp(prefix="dusk-shots-"))
 FULL = dict(avatar=True, ring=True, effect="rain", nowPlaying="full", quotes="lock")
 SONG = ("A <b>song</b>", "Someone", "https://example.invalid/cover.png")
 
@@ -514,7 +514,9 @@ def typing_winds_it_up():
 
 
 def sign_in_code_is_stock():
-    """Service.qml may differ from Omarchy's only by the marked look lines."""
+    """Only two files touch the password, and both are Omarchy's: Service.qml, which
+    checks it, plus a few lines that load the look, and LockView.qml, which has the
+    field, with its place, size, colors and font changed."""
     old, new = ((d / "Service.qml").read_text().splitlines() for d in (ROOT / "stock", PLUGIN))
     changes = [l for l in difflib.ndiff(old, new) if l[0] in "+-"]
     assert [l for l in changes if l[0] == "-"] == ["-     readonly property int idleMs: 5000"], changes
@@ -524,18 +526,36 @@ def sign_in_code_is_stock():
     for name in ("FingerprintModel.js", "poster.sh"):
         assert (ROOT / "stock" / name).read_bytes() == (PLUGIN / name).read_bytes(), name
 
+    old, new = ((d / "LockView.qml").read_text() for d in (ROOT / "stock", PLUGIN))
+    # What takes the typing and hands it over is Omarchy's, word for word.
+    for first, last in (("  signal submitPassword(", "  // Measures the masked password"), ("        onTextChanged: {", "      Text {\n")):
+        part = old[old.index(first):old.index(last, old.index(first))]
+        assert part.count("\n") > 20 and new.count(part) == 1, first
+    added = [l[2:].strip() for l in difflib.ndiff(old.splitlines(), new.splitlines()) if l[0] == "+"]
+    assert len(added) <= 75, len(added)
+    # Of what is typed, the changed lines use the length and the mark that hides it.
+    text = "\n".join(l for l in added if not l.startswith("//"))
+    for known in ("typed: passwordInput.text.length", "text: passwordInput.passwordCharacter.repeat(passwordInput.text.length)"):
+        assert text.count(known) == 1, known
+        text = text.replace(known, "")
+    assert not re.search(r"passwordInput|passwordText|submitted|submitPassword|\btext\b(?!\.length|:|Format)(?<!lock\.text)|echoMode|Connections|function", text), text
+
 
 def look_never_gets_the_password_or_the_network():
-    drawn = [p for p in PLUGIN.rglob("*") if p.suffix in (".qml", ".js", ".py") and p.name not in ("Service.qml", "LockView.qml") and not {"dev", "docs"} & set(p.relative_to(PLUGIN).parts)]
+    """No other file can name what is typed, look for the field, or reach the network."""
+    drawn = [p for p in PLUGIN.rglob("*") if p.suffix in (".qml", ".js", ".py", ".sh") and p.name not in ("Service.qml", "LockView.qml") and not {"dev", "docs"} & set(p.relative_to(PLUGIN).parts)]
     assert len(drawn) >= 10
     for p in drawn:
         text = p.read_text()
-        if p.name == "Settings.qml":  # the test of the look, which checks no password
-            text, uses = re.subn(r'(?m)^.*passwordText.*$', "", text)
-            assert uses == 4   # the full-screen test's own field, which is never saved or sent
-        assert not re.search(r"passwordText|enteredPassword|XMLHttpRequest|WebSocket|urllib|requests|https?://|QtNetwork", text), p
-    view = (PLUGIN / "LockView.qml").read_text()
-    assert view.count("passwordInput.text.length })") == 1
+        if p.name == "Settings.qml":  # the test of the look, where any text will do, keeps only dots
+            text, dots = re.subn(r'onPasswordTextEdited: function\(typed\) \{ passwordText = "\\u25CF"\.repeat\(typed\.length\);', "", text)
+            text, blank = re.subn(r'\bpasswordText = ""', "", text)
+            text, given = re.subn(r"onSubmitPassword: \{", "", text)
+            assert (dots, blank, given) == (1, 3, 1), (dots, blank, given)
+        assert not re.search(r"passwordText|PasswordText|passwordInput|enteredPassword|pendingPassword|[sS]ubmitPassword|echoMode|PamContext|Services\.Pam", text), p
+        assert not re.search(r"XMLHttpRequest|WebSocket|urllib|requests|QtNetwork|\bcurl\b|\bwget\b", text), p
+        assert p.name == "more-looks.sh" or "setup" in p.name or not re.search(r"https?://", text), p
+    assert "LockView" not in re.sub(r"//.*", "", (PLUGIN / "Saver.qml").read_text()), "the screensaver has no password field"
     for name in drawn:
         if name.suffix == ".qml":
             for block in re.findall(r"\bText \{(.{0,160})", name.read_text(), re.S):
@@ -610,7 +630,7 @@ def average(shot, where="200x200+1500+300"):
 
 def theme_animation():
     """A still wallpaper with an intro locks as it is, plays the intro, and ends as it was."""
-    folder = Path(tempfile.mkdtemp(prefix="bblock-theme-"))
+    folder = Path(tempfile.mkdtemp(prefix="dusk-theme-"))
     (folder / "intros").mkdir()
     for name in ("still.png", "alone.png"):
         subprocess.run(["magick", "-size", "640x360", "xc:lime", str(folder / name)], check=True)

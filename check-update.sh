@@ -31,7 +31,7 @@ ShellRoot {
     interval: 1
     running: true
     onTriggered: {
-      var bad = ["Service", "LockView", "Look", "Stage"].filter(function(name) {
+      var bad = ["Service", "LockView", "Scenery", "Look", "Stage"].filter(function(name) {
         var part = Qt.createComponent("file://" + Quickshell.env("LOCK_DIR") + "/" + name + ".qml")
         if (part.status !== Component.Ready) console.log(part.errorString())
         return part.status !== Component.Ready

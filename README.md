@@ -14,6 +14,8 @@ Pick a finished look and press one button. Or click any piece of it and make it 
 - **A screensaver to match**: tours through several pictures, scenes that come alive, or a planet, a city and northern lights drawn in your theme's colors.
 - **What you see is what you get.** The app plays the real thing while you choose, and you can try it full screen without locking
 
+**Your password stays with Omarchy's code.** OmaDusk changes how the lock screen looks, not how it unlocks. [How that works](#your-password)
+
 ![A dark moon rises slowly over snowy mountains, with the time in the corner](docs/moonrise.gif)
 
 *Moonrise, sped up. On your screen it takes 30 seconds, or 15, or a minute.*
@@ -122,18 +124,24 @@ The agent looks at your picture, writes a few lines of JSON, checks them, and lo
 
 **Do you make themes?** Put an `omadusk.json` next to your `colors.toml`. Everyone with your theme and OmaDusk then gets your looks, without installing anything more.
 
-## Is it safe?
+## Your password
 
-This replaces the part of your desktop that asks for your password, so it's a fair question.
+Omarchy has no way to restyle its lock screen, so OmaDusk includes a copy of it with a new look. The part that handles your password is still Omarchy's:
 
-- **Omarchy's own code checks your password.** Only a few lines differ. See them with `diff dev/stock/Service.qml Service.qml`.
-- **The drawing code never sees what you type**, only how many characters there are.
-- **It makes no network connections.** The one button that opens a web page does so in your browser.
-- **It gives way.** If an Omarchy update breaks it, Omarchy's lock screen is switched back on and you are told.
+- **Typing and checking use Omarchy's own code.** We only changed how the field looks and added the lines that load your design.
+- **The designs never get your password**, only how many characters there are, so they can react as you type.
+- **OmaDusk doesn't save your password or send it anywhere.** It makes no network connections.
+- **If an update breaks it, Omarchy's lock screen comes back** and you get a message.
 
-Plugins run without a sandbox, so you are trusting this code. Read it if you can. Found a problem? See [SECURITY.md](SECURITY.md).
+Want to check? These show every line we changed in the two files that touch your password:
 
-Tested on Omarchy 4.6.3, on screens from 1366×768 to 5120×1440 and upright. It has been used on one computer so far. Fingerprint unlocking, scaled screens and several monitors with different scaling haven't been tried; reports are welcome. The app is in English only.
+```bash
+cd ~/.config/omarchy/plugins/io.github.calavan.omadusk
+diff dev/stock/Service.qml Service.qml
+diff dev/stock/LockView.qml LockView.qml
+```
+
+Like every Omarchy plugin, OmaDusk runs without a sandbox, so install it only if you trust it. Found a problem? See [SECURITY.md](SECURITY.md).
 
 ## Update
 
@@ -170,6 +178,7 @@ loginctl terminate-user $USER
 
 ## Good to know
 
+- Tested on Omarchy 4.6.3, on screens from 1366×768 to 5120×1440 and upright. It has been used on one computer so far. Fingerprint unlocking, scaled screens and several monitors with different scaling haven't been tried; reports are welcome. The app is in English only.
 - **OLED screens:** burn-in builds up over many hours, so OmaDusk limits how long it can light the same picture. The screensaver turns black after 10 minutes, and the locked screen turns off after 5 minutes without input, or sooner if you choose. No setting goes beyond that. It can't rule out wear over years; a moderate **Brightness** and changing your look now and then help. Omarchy's own screensaver has no such limit.
 - Movement and animation use more power while the screen is on. On battery, choose a short **Screen off** time.
 - The first time an animation is used it is slowed down in the background, which takes a few minutes and up to half of the free memory. Until then you see a rougher version, or the picture pans.

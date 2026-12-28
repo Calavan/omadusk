@@ -50,7 +50,7 @@ def turn_to_draw():
     """One at a time on the whole computer, whichever cache each one fills: two that
     start together would both count the same free memory. Closing it lets the next one in."""
     own = Path(f"/run/user/{os.getuid()}")
-    held = open((own if own.is_dir() else CACHE) / "io.github.calavan.omadusk-drawing", "w")
+    held = open((own if own.is_dir() else CACHE) / "omadusk-drawing", "w")
     fcntl.flock(held, fcntl.LOCK_EX)
     return held
 
