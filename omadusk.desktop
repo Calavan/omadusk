@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=OmaDusk
+Comment=Choose how the lock screen and the screensaver look
+Exec=bash -c "exec \\"\\$HOME/.config/omarchy/plugins/io.github.calavan.omadusk/settings/open.sh\\""
+Icon=omadusk
+Terminal=false
+Categories=Settings;
+Keywords=lock;screen;screensaver;look;

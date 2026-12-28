@@ -1,0 +1,14 @@
+{
+  "omadusk": 1,
+  "name": "Fixed forever",
+  "looks": [
+    { "name": "Inside the moon", "picture": "nord/1-black-moon.jpg", "spot": { "x": 0.5, "y": 0.377, "w": 0.19 }, "look": { "design": "hush", "dim": 0 }, "clock": { "weight": 300 } },
+    { "name": "City rain", "picture": "nord/0-city-view.webp", "look": { "design": "duo", "effect": "rain", "strength": 50, "parts": { "date": { "show": false } } }, "clock": { "color": "white" } },
+    { "name": "Planet", "look": { "design": "space", "accent": "#ffcc00" } }
+  ],
+  "screensavers": [
+    { "name": "Two hawks", "about": "Night over the water", "pictures": ["nord/2-night-hawks.webp", "nord/1-black-moon.jpg", "nord/0-city-view.webp"] },
+    { "name": "Moon rising", "picture": "nord/1-black-moon.jpg", "alive": true },
+    { "name": "My planet", "look": { "design": "space" } }
+  ]
+}

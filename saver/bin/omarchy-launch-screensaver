@@ -1,0 +1,44 @@
+#!/bin/bash
+# Found before Omarchy's command of the same name. Shows what the Lock Screen
+# Look app was told to: Omarchy's screensaver, the moving look, or nothing.
+# Anything missing, damaged or unknown means Omarchy's.
+stock=${OMARCHY_PATH:-/usr/share/omarchy}/bin/omarchy-launch-screensaver
+saver=$(dirname "$(dirname "$(realpath "$0")")")
+
+# Someone who names an effect or an input wants exactly that.
+[[ $# -eq 0 || $* == force || $* == --force ]] || exec "$stock" "$@"
+
+chosen() {
+  local settings=$HOME/.config/omarchy/omadusk.json current=$HOME/.local/state/omarchy/current theme
+  [[ -f $settings ]] || return 1
+  theme=$(cat "$current/theme.name" 2>/dev/null)
+  # Without a "saver" part, the older switch in each look counts, in the same
+  # order as the lock: wallpaper, theme, everything.
+  jq -er --arg theme "$theme" --arg wallpaper "$theme/$(basename "$(realpath "$current/background" 2>/dev/null)")" '
+    if (.saver | type) == "object" then
+      (.saver.kind | if . == "look" or . == "none" then . else "stock" end) + " " +
+      (.saver.stockEffect | if type == "string" and test("^[a-z]{1,40}$") then . else "" end)
+    elif [.wallpapers[$wallpaper].saver, .themes[$theme].saver, .everywhere.saver] | map(select(. != null)) | first == true
+    then "look" else "stock" end' "$settings" 2>/dev/null
+}
+read -r kind effect < <(chosen)
+
+# The app trying Omarchy's own before it is saved, and Omarchy showing an edited text.
+if [[ -n ${OMADUSK_SAVER_STOCK:-} ]]; then effect=${OMADUSK_SAVER_EFFECT:-}; fi
+if [[ -n ${OMADUSK_SAVER_STOCK:-} || $(tr '\0' ' ' <"/proc/$PPID/cmdline" 2>/dev/null) == *omarchy-branding-screensaver* ]]; then
+  kind=stock
+fi
+
+# "None" is about starting by itself; asking for one still shows Omarchy's.
+if [[ $kind == none && $# -eq 0 ]]; then exit 0; fi
+
+if [[ $kind == look ]]; then
+  if [[ $# -eq 0 ]] && omarchy-toggle-enabled screensaver-off; then exit 0; fi
+  bash "$saver/run.sh" /usr/lib/omarchy-screensaver/omarchy-screensaver && exit 0
+fi
+
+# Tried first without a screen: an update may have dropped the chosen effect.
+if [[ -n $effect ]] && timeout 5 "$stock" --headless --frames 1 --effect "$effect" >/dev/null 2>&1; then
+  exec "$stock" "$@" --effect "$effect"
+fi
+exec "$stock" "$@"

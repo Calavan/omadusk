@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1747"/><stop offset=".45" stop-color="#6b2d7c"/><stop offset=".8" stop-color="#e2586a"/><stop offset="1" stop-color="#ff9a5c"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2160"/><stop offset="1" stop-color="#120e2e"/></linearGradient>
+<linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8"/><stop offset="1" stop-color="#ffc66e"/></linearGradient>
+<linearGradient id="ref" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd58a"/><stop offset="1" stop-color="#ff8a62"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".75"/><stop offset="1" stop-color="#ff9a6c" stop-opacity="0"/></radialGradient>
+<clipPath id="c"><rect x="16" y="16" width="224" height="224" rx="52"/></clipPath></defs><g clip-path="url(#c)"><rect x="16" y="16" width="224" height="134" fill="url(#sky)"/><circle cx="128" cy="108" r="100" fill="url(#glow)"/><rect x="16" y="146" width="224" height="94" fill="url(#sea)"/><path d="M112 140 L144 140 L164 208 Q165 214 159 214 L97 214 Q91 214 92 208Z" fill="url(#ref)"/><circle cx="128" cy="106" r="42" fill="url(#sun)"/></g></svg>
