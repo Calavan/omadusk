@@ -4,7 +4,7 @@ OmaDusk stands on the work of many people. Thank you.
 
 ## Code
 
-**[Omarchy](https://github.com/omacom/omarchy)** by David Heinemeier Hansson and contributors, MIT license. `Service.qml`, `LockView.qml`, `FingerprintModel.js` and `poster.sh` are Omarchy's own lock screen with changes, and `dev/stock/` holds the originals. `Service.qml`, which checks your password, differs only by a few lines. The rest of OmaDusk was written for it.
+**[Omarchy](https://github.com/omacom/omarchy)** by David Heinemeier Hansson and contributors, MIT license. `Service.qml`, `LockView.qml`, `FingerprintModel.js` and `poster.sh` are Omarchy's own lock screen with changes, and `/usr/share/omarchy/shell/plugins/lock/` has the originals. `Service.qml`, which checks your password, differs only by a few lines. The rest of OmaDusk was written for it.
 
 ## Ideas
 

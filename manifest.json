@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.calavan.omadusk",
   "name": "OmaDusk",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": "Calavan",
   "license": "MIT",
   "description": "A lock screen and screensaver that look made for your wallpaper: ready-made looks, slow animations and an app to change every piece.",

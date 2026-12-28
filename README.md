@@ -133,13 +133,15 @@ Omarchy has no way to restyle its lock screen, so OmaDusk includes a copy of it 
 - **OmaDusk doesn't save your password or send it anywhere.** It makes no network connections.
 - **If an update breaks it, Omarchy's lock screen comes back** and you get a message.
 
-Want to check? These show every line we changed in the two files that touch your password:
+Want to check? These compare the two files that touch your password with the ones on your PC that came with Omarchy:
 
 ```bash
 cd ~/.config/omarchy/plugins/io.github.calavan.omadusk
-diff dev/stock/Service.qml Service.qml
-diff dev/stock/LockView.qml LockView.qml
+diff /usr/share/omarchy/shell/plugins/lock/Service.qml Service.qml
+diff /usr/share/omarchy/shell/plugins/lock/LockView.qml LockView.qml
 ```
+
+If an Omarchy update changed its lock screen since this version, those changes show up too.
 
 Like every Omarchy plugin, OmaDusk runs without a sandbox, so install it only if you trust it. Found a problem? See [SECURITY.md](SECURITY.md).
 

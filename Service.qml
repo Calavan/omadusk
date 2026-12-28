@@ -664,10 +664,8 @@ Item {
   // avoids holding a second copy in RAM. Video posters, in-place overwrites,
   // outputs without a desktop panel, and sessions without the background
   // service keep the hidden preload so suspend-after-lock still draws frame 1.
-  readonly property var backgroundService: {
-    var _ = root.shell ? root.shell.services : null
-    return root.shell ? root.shell.serviceFor("omarchy.background") : null
-  }
+  // OmaDusk: Omarchy gives a plugin no service but its own, so always the preload.
+  readonly property var backgroundService: null
   readonly property string lockWallpaperPath: videoBackground ? videoPosterPath : backgroundPath
   readonly property string lockWallpaperUrl: lockWallpaperPath && !Util.isVideoPath(lockWallpaperPath)
     ? Util.fileUrl(lockWallpaperPath) + "?lockv=" + backgroundVersion

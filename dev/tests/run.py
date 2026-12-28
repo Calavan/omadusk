@@ -66,7 +66,7 @@ def design(name):
 def broken_design_shows_stock():
     """A design that cannot be drawn leaves Omarchy's own lock, which still opens."""
     with Nest(patch=lambda p: (p / "Stage.qml").write_text("import QtQuick\nItem { nonsense"), settings={"everywhere": {"design": "tiles"}}) as n, \
-            Nest(plugin=ROOT / "stock") as stock:
+            Nest(plugin=SHELL / "plugins/lock") as stock:
         for m, name in ((n, "broken-design"), (stock, "broken-design-stock")):
             m.lock()
             time.sleep(1.2)
@@ -77,7 +77,7 @@ def broken_design_shows_stock():
 
 
 def stock_picture():
-    with Nest(plugin=ROOT / "stock") as n:
+    with Nest(plugin=SHELL / "plugins/lock") as n:
         n.lock()
         time.sleep(1.2)
         n.shot(SHOTS / "stock.png")
@@ -517,16 +517,21 @@ def sign_in_code_is_stock():
     """Only two files touch the password, and both are Omarchy's: Service.qml, which
     checks it, plus a few lines that load the look, and LockView.qml, which has the
     field, with its place, size, colors and font changed."""
-    old, new = ((d / "Service.qml").read_text().splitlines() for d in (ROOT / "stock", PLUGIN))
+    old, new = ((d / "Service.qml").read_text().splitlines() for d in (SHELL / "plugins/lock", PLUGIN))
     changes = [l for l in difflib.ndiff(old, new) if l[0] in "+-"]
-    assert [l for l in changes if l[0] == "-"] == ["-     readonly property int idleMs: 5000"], changes
+    assert [l[2:] for l in changes if l[0] == "-"] == [
+        "  readonly property var backgroundService: {",   # Omarchy lets no plugin have this one
+        "    var _ = root.shell ? root.shell.services : null",
+        '    return root.shell ? root.shell.serviceFor("omarchy.background") : null',
+        "  }",
+        "    readonly property int idleMs: 5000"], changes
     added = "\n".join(l[2:] for l in changes if l[0] == "+")
-    assert len(changes) <= 20, len(changes)
+    assert len(changes) <= 24, len(changes)
     assert not re.search(r"password[^ ]*[.(:=]|[Pp]am|finishUnlock|sessionLock\b|lockRequested|enteredPassword|pendingPassword", added), added
     for name in ("FingerprintModel.js", "poster.sh"):
-        assert (ROOT / "stock" / name).read_bytes() == (PLUGIN / name).read_bytes(), name
+        assert (SHELL / "plugins/lock" / name).read_bytes() == (PLUGIN / name).read_bytes(), name
 
-    old, new = ((d / "LockView.qml").read_text() for d in (ROOT / "stock", PLUGIN))
+    old, new = ((d / "LockView.qml").read_text() for d in (SHELL / "plugins/lock", PLUGIN))
     # What takes the typing and hands it over is Omarchy's, word for word.
     for first, last in (("  signal submitPassword(", "  // Measures the masked password"), ("        onTextChanged: {", "      Text {\n")):
         part = old[old.index(first):old.index(last, old.index(first))]
@@ -608,7 +613,7 @@ def update_check():
 
 
 def stock_copy_matches_its_checksums():
-    r = subprocess.run(["sha256sum", "--check", "--quiet", str(PLUGIN / "stock.sha256")], cwd=ROOT / "stock", capture_output=True, text=True)
+    r = subprocess.run(["sha256sum", "--check", "--quiet", str(PLUGIN / "stock.sha256")], cwd=SHELL / "plugins/lock", capture_output=True, text=True)
     assert r.returncode == 0, r.stdout
 
 
