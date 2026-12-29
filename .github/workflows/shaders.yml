@@ -1,0 +1,30 @@
+# Compiles the shaders again from their source, with a fixed compiler, and fails
+# unless each is byte for byte the .qsb file that comes with OmaDusk.
+name: Shaders
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rebuild:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compile again and compare
+        env:
+          # archlinux:base-20261220.0.641360
+          IMAGE: docker.io/library/archlinux@sha256:ff915a70e9b20e35d4bd0b596df4d5955ad252c3df03b9fcc8f71890ea5ae334
+          # The packages of that day, which never change. pacman checks their signatures.
+          PACKAGES: https://archive.archlinux.org/repos/2026/12/20
+        run: |
+          echo "Commit $(git rev-parse HEAD)"
+          docker run --rm -e PACKAGES -v "$PWD:/plugin:ro" "$IMAGE" bash -euc '
+            echo "Server = $PACKAGES/\$repo/os/\$arch" > /etc/pacman.d/mirrorlist
+            pacman -Syy --noconfirm --needed diffutils qt6-shadertools=6.12.1-1 >/dev/null
+            pacman -Q qt6-shadertools
+            /plugin/dev/compile-effects.sh check'
